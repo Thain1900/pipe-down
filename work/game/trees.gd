@@ -1,7 +1,7 @@
 extends RefCounted
 
-# Each prototype has two indexed meshes. scene.batch() groups identical pairs
-# into instanced draws per road section. Heights are in metres at planting time.
+# Each prototype has two indexed meshes. Store transforms directly so the
+# entire drive can load without constructing a node for every trunk and crown.
 var prototypes={}
 var bark=StandardMaterial3D.new()
 var foliage=ShaderMaterial.new()
@@ -45,17 +45,23 @@ func transform_for(pos,height,seed_value):
  var width=height*(.82+.37*float(posmod(seed_value,101))/100.)
  return Transform3D(Basis(Vector3.UP,rot)*Basis.from_scale(Vector3(width,height,width)),pos)
 
-# Instance the dense stands directly in small tiles. The same bounds for
-# wood and leaves make their distance switches coincide.
+const ROAD_TILE=128.
+func collect(tiles,width,pos,height,evergreen,seed_value):
+ var variant=posmod(seed_value,2)+(2 if evergreen else 0)
+ var key=Vector3i(floori(pos.x/width),variant,floori(pos.z/width))
+ if !tiles.has(key):tiles[key]=[]
+ tiles[key].append(transform_for(pos,height,seed_value))
+
 func stand(parent,items):
  var tiles={}
  for item in items:
   if !item[4]:continue
-  var pos=item[0]
-  var variant=posmod(item[3],2)+(2 if item[2] else 0)
-  var key=Vector3i(floori(pos.x/80.),variant,floori(pos.z/80.))
-  if !tiles.has(key):tiles[key]=[]
-  tiles[key].append(transform_for(pos,item[1],item[3]))
+  collect(tiles,80.,item[0],item[1],item[2],item[3])
+ draw_tiles(parent,tiles,80.,158.,396.)
+
+# Keep the original view distance for the sparse trees outside dense stands.
+# Both halves of each tree use the same bounds and switch at the same time.
+func draw_tiles(parent,tiles,width,split,limit):
  for key in tiles:
   var placement=tiles[key]
   for distant in [false,true]:
@@ -70,12 +76,12 @@ func stand(parent,items):
     var obj=MultiMeshInstance3D.new()
     obj.multimesh=mm
     obj.material_override=bark if i==0 else foliage
-    obj.custom_aabb=AABB(Vector3(key.x*80.-14.,-2.,key.z*80.-14.),Vector3(108.,32.,108.))
+    obj.custom_aabb=AABB(Vector3(key.x*width-14.,-2.,key.z*width-14.),Vector3(width+28.,32.,width+28.))
     if distant:
-     obj.visibility_range_begin=158.
-     obj.visibility_range_end=396.
+     obj.visibility_range_begin=split
+     obj.visibility_range_end=limit
      obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    else:obj.visibility_range_end=158.
+    else:obj.visibility_range_end=split
     parent.add_child(obj)
 
 func pick(a,b):return random.randf_range(a,b)

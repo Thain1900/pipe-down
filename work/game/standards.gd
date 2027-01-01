@@ -1,5 +1,7 @@
 extends Node3D
 var sails=[]
+var last_stage=-1
+var last_progress=[]
 var cloth=ShaderMaterial.new()
 func setup(w,s):
  cloth.shader=preload("res://standard.gdshader")
@@ -41,6 +43,9 @@ func setup(w,s):
 func sync(s):
  visible=s.stage>0
  if !visible:return
+ if last_stage==s.stage and last_progress==s.progress:return
+ last_stage=s.stage
+ last_progress=s.progress.duplicate()
  for i in sails.size():
   var item=sails[i]
   var f=s.progress[i]/s.CAPTURE

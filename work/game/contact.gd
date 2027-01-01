@@ -62,19 +62,39 @@ func town_support(at:Vector3,r:float,base:float,tolerance:float)->float:
   if lo.x<b.end.x and hi.x>b.position.x and lo.z<b.end.z and hi.z>b.position.z:
    result=b.end.y
  return result
+# For long diagonal sight lines the old rectangle query returned entire
+# blocks of buildings. Reject cells wholly outside the swept line before
+# fetching their contents. Exact intersection and nearest-hit tests stay below.
+func line_cells(grid:Dictionary,a:Vector3,b:Vector3,lo:Vector3,hi:Vector3,padding:float):
+ var first=cell(lo)
+ var last=cell(hi)
+ if first==last:return grid.get(first,[])
+ if last.x-first.x<=1 or last.y-first.y<=1:return nearby(grid,lo,hi)
+ var dx=b.x-a.x
+ var dz=b.z-a.z
+ var bound=(absf(dx)+absf(dz))*(SIZE*.5+padding+.002)
+ var result=[]
+ for z in range(first.y,last.y+1):
+  var row=dx*((z+.5)*SIZE-a.z)
+  for x in range(first.x,last.x+1):
+   if absf(row-dz*((x+.5)*SIZE-a.x))>bound:continue
+   var bucket=grid.get(Vector2i(x,z))
+   if bucket!=null:result.append_array(bucket)
+ return result
+
 func trace(a,b,r=0.):
  var d=a.distance_to(b)
  var margin=Vector3.ONE*r
  var lo=a.min(b)-margin
  var hi=a.max(b)+margin
- for group in [nearby(scenery,lo,hi),roads.boxes(lo,hi)]:
+ for group in [line_cells(scenery,a,b,lo,hi,r),roads.boxes(lo,hi)]:
   for box in group:
    if box.position.y>hi.y or box.end.y<lo.y:continue
    var hull=box.grow(r) if r>0. else box
    var hit=hull.intersects_segment(a,b)
    if hit!=null:d=minf(d,a.distance_to(hit))
  if hi.y>2.6:
-  for wire in nearby(cables,lo,hi):
+  for wire in line_cells(cables,a,b,lo,hi,r+.017):
    var pair=Geometry3D.get_closest_points_between_segments(a,b,wire[0],wire[1])
    if pair[0].distance_to(pair[1])<r+.017:d=minf(d,maxf(0.,a.distance_to(pair[0])-.001))
  return d

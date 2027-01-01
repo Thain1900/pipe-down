@@ -5,6 +5,10 @@ var outdoor=[]
 var street_meshes=[]
 var street_mat=ShaderMaterial.new()
 var last_lod=Vector3.INF
+const TILE=40.
+var yards_by_tile={}
+var nearby_yards=[]
+var lamp_state=Vector4.INF
 
 func street_model(kind,yaw,id,close):
  var prop=MeshInstance3D.new()
@@ -30,32 +34,47 @@ func install_courtyards(city):
   prop.visibility_range_end=215.
   add_child(prop)
   outdoor.append([prop,item[0],false])
+  var key=Vector2i(floori(prop.position.x/TILE),floori(prop.position.z/TILE))
+  if !yards_by_tile.has(key):yards_by_tile[key]=[]
+  yards_by_tile[key].append(outdoor.back())
 
 func update_courtyards(eye):
  if !visible or last_lod.distance_squared_to(eye)<4.:return
  last_lod=eye
- for item in outdoor:
-  var near=item[0].position.distance_squared_to(eye)<(1600. if item[2] else 1156.)
-  if near==item[2]:continue
-  item[2]=near
-  item[0].mesh=street_meshes[item[1]][int(near)]
+ # Retire previous close-ups first, even when spectating teleports the camera.
+ for i in range(nearby_yards.size()-1,-1,-1):
+  var item=nearby_yards[i]
+  if item[0].position.distance_squared_to(eye)<1600.:continue
+  nearby_yards.remove_at(i)
+  item[2]=false
+  item[0].mesh=street_meshes[item[1]][0]
+ for z in range(floori((eye.z-34.)/TILE),floori((eye.z+34.)/TILE)+1):
+  for x in range(floori((eye.x-34.)/TILE),floori((eye.x+34.)/TILE)+1):
+   for item in yards_by_tile.get(Vector2i(x,z),[]):
+    if item[2] or item[0].position.distance_squared_to(eye)>=1156.:continue
+    item[2]=true
+    item[0].mesh=street_meshes[item[1]][1]
+    nearby_yards.append(item)
 
 func illuminate(city,eye):
  update_courtyards(eye)
  var nearby=visible and eye.y<11. and eye.z<31.
- if !nearby:
-  for lamp in lamps:lamp.visible=false
-  return
  var b=city.site(eye)
  var dark=eye.y<-.08
- var interior=city.inside(eye)
+ var corridor=dark and !city.inside(eye)
+ var lit=nearby and (dark or city.inside(eye) or eye.distance_to(b.pos)<b.hd+10)
+ var state=Vector4.ZERO
+ if lit:
+  state=Vector4(b.ward*12+b.index+1,int(dark),0,0)
+  if corridor:state=Vector4(state.x,2,roundf(eye.x/6),roundf(eye.z/6))
+ if state==lamp_state:return
+ lamp_state=state
  for i in lamps.size():
   var lamp=lamps[i]
-  lamp.visible=interior or dark or eye.distance_to(b.pos)<b.hd+10
+  lamp.visible=lit and (!corridor or i==0)
   if !lamp.visible:continue
-  if !interior and dark:
-   lamp.position=Vector3(roundf(eye.x/6)*6,-1.,roundf(eye.z/6)*6)
-   lamp.visible=i==0
+  if corridor:
+   lamp.position=Vector3(state.z*6,-1.,state.w*6)
   else:
    lamp.position=b.pos+Vector3((1 if i%2==0 else -1)*b.hw*.37,-1.02 if dark else (4.22 if b.hero else 2.85),(-1 if i<2 else 1)*b.hd*.49)
   lamp.omni_range=8.8 if dark else 11.5

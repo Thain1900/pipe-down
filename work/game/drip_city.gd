@@ -10,6 +10,8 @@ var copies=preload("res://drip_copies.gd").new()
 var sites=[]
 var solids=[]
 var props=[]
+const PROP_RADIUS=4.3
+var loose_props={}
 const COURT_SIZE=[
  Vector3(1.84,1.22,.68),Vector3(.86,.91,1.84),Vector3(1.95,1.54,1.19),
  Vector3(2.04,.99,.76),Vector3(1.05,2.04,.91),Vector3(2.24,1.92,.94),
@@ -135,6 +137,15 @@ func add_courtyard(kind,pos,yaw):
   copies.register(bounds,id)
  copies.finish(prev)
 func add_prop(pos,kind):
+ # A fallback disguise query runs from the HUD on a miss. Keep the original
+ # insertion order in each reachable cell so equal distances break ties as before.
+ var lo=copies.bucket(pos-Vector3.ONE*PROP_RADIUS)
+ var hi=copies.bucket(pos+Vector3.ONE*PROP_RADIUS)
+ for z in range(lo.y,hi.y+1):
+  for x in range(lo.x,hi.x+1):
+   var key=Vector2i(x,z)
+   if !loose_props.has(key):loose_props[key]=[]
+   loose_props[key].append(props.size())
  props.append([pos,kind])
  solids.append(AABB(pos-Vector3(.43,0,.43),Vector3(.86,1.12,.86)))
  copies.register(AABB(pos-Vector3(.43,0,.43),Vector3(.86,1.12,.86)),kind)

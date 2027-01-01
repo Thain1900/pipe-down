@@ -373,8 +373,8 @@ func launch(p):
  sound("launch",p.air)
 func nearest(p):
  var best=-1
- var d=4.3
- for i in props.size():
+ var d=city.PROP_RADIUS
+ for i in city.loose_props.get(city.copies.bucket(p.pos),[]):
   var r=props[i][0].distance_to(p.pos)
   if r>=d or absf(props[i][0].y-p.pos.y)>.55:continue
   var a=p.pos+Vector3.UP*.79

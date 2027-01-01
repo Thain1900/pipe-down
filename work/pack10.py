@@ -17,9 +17,9 @@ for name in ['Windows','Source']:
     else:z.write(p,str(rel))
    for src in ['tailor.py','detail.py','bake.gd','portrait.gd','meshcount.gd','outfit.py','bake_uniform.gd','asphalt.py','forest.py','truck.py','showcase.gd','landscape.gd','tyre_sounds.py','quad.py','bake_map.gd','airframes.gd','flightbench.gd','culvert_preview.gd']:
     z.write('work/'+src,'authoring/'+src)
-   for src in ['kestrel.py','mechanics13.py','yard.py','yard_signs.py','yard_view.gd']:
+   for src in ['kestrel.py','mechanics13.py','yard.py','yard_signs.py','yard_view.gd','perf.gd','bake_lods.gd']:
     z.write('work/'+src,'authoring/'+src)
-   z.writestr('Development.md' ,'''# PIPE DOWN! 0.15
+   z.writestr('Development.md' ,'''# PIPE DOWN! 0.16
 
 Import project.godot into Godot 4.4.1 Standard. Use Forward+ with Vulkan.
 Let the material textures finish importing before pressing F5.
@@ -61,6 +61,9 @@ The legacy tailor pass also builds the old clothing. Always run the uniform pass
 
     python work/outfit.py
     godot --headless --path work/game -s ../bake_uniform.gd
+    godot --headless --path work/game -s ../bake_lods.gd
+
+The last step builds distance-dependent index buffers for the uniforms and heads using the Godot editor executable. Benchmark rendering with godot --path work/game --resolution 1440x810 --audio-driver Dummy -s ../perf.gd. The second pass uses warmed shaders and resources.
 
 To regenerate the vehicle and road assets, install Pillow in the same environment. Run the following from the parent of work/. Only do this if changing those assets.
 
@@ -94,6 +97,7 @@ From this folder with Godot on PATH, run the following commands.
     godot --headless -s jump_test.gd
     godot --headless -s copy_test.gd
     godot --headless -s courtyard_test.gd
+    godot --headless -s perf_test.gd
     godot --headless -s convoy.gd
     godot --headless -s traction_test.gd
     godot --headless -s valley_test.gd

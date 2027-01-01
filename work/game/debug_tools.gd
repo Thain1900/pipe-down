@@ -275,7 +275,7 @@ func info(g):
  return lines
 func report(g):
  var lines=info(g)
- lines.push_front("Pipe Down 0.15   /   "+("LAN" if g.online else title))
+ lines.push_front("Pipe Down 0.16   /   "+("LAN" if g.online else title))
  lines.append("FPS %d   /   Draw calls %d"%[Engine.get_frames_per_second(),Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
  lines.append("Graphics   /   "+("High" if g.hi else "Light"))
  if active():lines.append("Bots idle %s   Slow %s   Shield %s   Refill %s"%[idle,slow,shield,supplies])

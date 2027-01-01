@@ -1,4 +1,4 @@
-PIPE DOWN!    /    Orcs vs Pigs    /    Windows x64 playtest 0.15
+PIPE DOWN!    /    Orcs vs Pigs    /    Windows x64 playtest 0.16
 ================================================================
 
 Run Pipe Down.exe on a Windows PC with a Vulkan-capable GPU. The assets
@@ -27,7 +27,7 @@ and Weather for rain and pipe drips. Pigs & flags controls both the pig
 calls and flag sounds. The Interface slider changes menu sounds.
 
 LAN WITH FRIENDS
-Use version 0.15 on every PC. The host selects Host LAN. On the same trusted
+Use version 0.16 on every PC. The host selects Host LAN. On the same trusted
 network the other players select Join LAN and enter the host PC's local
 IPv4 address from the lobby. If more than one address is shown, choose
 the adapter on the same Wi-Fi or Ethernet network. This uses UDP 27481.

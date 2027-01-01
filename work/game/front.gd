@@ -204,7 +204,7 @@ func open(id):
    rect(69,65,40,4,AMBER)
    label("PIPE DOWN!    /    DRIPTON",120,55,17,CHALK,false,true)
   rect(68,751,1303,1,Color("ffffff48"))
-  label("PD    /    0.15     +      WINDOWS",69,766,14,MUTED,false,true)
+  label("PD    /    0.16     +      WINDOWS",69,766,14,MUTED,false,true)
   label("F11   FULLSCREEN",1227,766,14,MUTED,false,true)
  match id:
   "menu":main_menu()

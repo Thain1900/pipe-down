@@ -399,9 +399,10 @@ func gunner(s,p):
  for q in s.players:
   if !q.drone or cam.is_position_behind(q.air):continue
   var distance=s.eye(p).distance_to(q.air)
-  if distance>195. or s.wall(s.eye(p),q.air)<distance-.01:continue
+  if distance>195.:continue
   var pt=cam.unproject_position(q.air)
   if !Rect2(24,116,size.x-48,size.y-240).has_point(pt):continue
+  if s.wall(s.eye(p),q.air)<distance-.01:continue
   var gap=clampf(9.+size.y*.13/(maxf(1.,distance)*tan(deg_to_rad(cam.fov*.5))),12.,42.)
   for i in [-1,1]:
    for j in [-1,1]:

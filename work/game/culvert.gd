@@ -74,6 +74,12 @@ func build(w):
   w.part(self,Vector3(i*.131,AXIS,11.53),Vector3(.023,1.22,.024),w.MATTE)
  lamp(Vector3(0,.45,12.3),"b6f7ff",1.4,3.1)
  fill=lamp(Vector3(0,.77,39.6),"b9d1dc",.22,2.25)
+ # The fixed rings, brackets and bolts share meshes and materials. Keep
+ # moving lights and the articulated crawler separate from this batch.
+ var shell_parts=w.node(self)
+ for item in get_children():
+  if item is MeshInstance3D:item.reparent(shell_parts,false)
+ w.batch_geometry(shell_parts)
  rig=w.actor(self,false)
  rig[4].visible=false
  rig[3].position=Vector3(0,.765,.025)

@@ -4,7 +4,7 @@ A 3D multiplayer game for up to eight players, made with Godot 4.4.1. Five orcs 
 
 ![The active flag at Washhouse Row](outputs/Village.png)
 
-## Playtest 0.15
+## Playtest 0.16
 
 Capture A and B in either order, then C and D, then E. Each flag needs 15 seconds. Progress saves every two seconds. Orcs return 15 seconds after elimination. Pigs move at double speed, even in disguise. Drone cooldowns are four seconds on the road and ten in town.
 
@@ -25,10 +25,17 @@ godot --headless --path work/game --import
 godot --headless --path work/game -s rules.gd
 godot --headless --path work/game -s courtyard_test.gd
 godot --headless --path work/game -s copy_test.gd
+godot --headless --path work/game -s perf_test.gd
 godot --headless --path work/game -s verify.gd
 ```
 
 `verify.gd` simulates both runs with bots. On Windows, `python work/nettown9.py` starts one local server and seven clients using the Godot console executable in `work/engine/`. Add `release` to test the exported executable instead.
+
+## Check rendering performance
+
+Run `godot --path work/game --resolution 1440x810 --audio-driver Dummy -s ../perf.gd` on the GPU. Compare the second pass with the same hardware and resolution. The benchmark measures the 3D scene and excludes network traffic, live bot decisions and the HUD. Add `-- --pictures` to capture the seven camera views in `work/`.
+
+After regenerating character meshes, run `godot --headless --path work/game -s ../bake_lods.gd` with the Godot editor executable. This adds lighter index buffers for distant views while keeping the full meshes for close-ups.
 
 ## Build for Windows
 

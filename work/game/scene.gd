@@ -151,11 +151,16 @@ func setup(sim):
  rebuild(sim)
 
 func batch(parent):
+ batch_geometry(parent)
+
+func batch_geometry(parent):
  var groups={}
+ var to_local_space=parent.global_transform.affine_inverse()
  for mesh in parent.find_children("*","MeshInstance3D",true,false):
+  var xf=to_local_space*mesh.global_transform
   var key=str(mesh.mesh.get_instance_id())+":"+str(mesh.material_override.get_instance_id())
   if !groups.has(key):groups[key]=[mesh.mesh,mesh.material_override,[]]
-  groups[key][2].append(mesh.global_transform)
+  groups[key][2].append(xf)
  for child in parent.get_children():child.free()
  for data in groups.values():
   var mm=MultiMesh.new()
@@ -210,7 +215,10 @@ func drain():
  add_child(tunnel)
  tunnel.build(self)
 func layers(g,k):
- for ch in g.find_children("*","MeshInstance3D",true,false):ch.layers=k
+ for ch in g.find_children("*","MeshInstance3D",true,false):
+  ch.layers=k
+  # First-person models have a separate world character casting the shadow.
+  if k==8:ch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 func rebuild(sim):
  shoulder=0.
  optic=false
@@ -264,13 +272,13 @@ func sync(s,me,yaw,pitch,aiming,dt,preview=0):
   eye=[Z,Vector3(-2,1.57,124.03),Vector3(-3.65,1.45,3.74),Vector3(1,1.64,6),Vector3(0,1.,102),Vector3(110,.95,37)][preview]
   yaw=[0.,.36,-.57,.11,0.,0.][preview]
   pitch=[0.,-.09,-.072,-.123,-.04,0.][preview]
- for chunk in sections:chunk[0].visible=absf(chunk[1]-eye.z)<(782. if p.drone else 594.)
- env.fog_density=.0034 if p.drone else .0069
+ for chunk in sections:chunk[0].visible=!tunnel.visible and absf(chunk[1]-eye.z)<(782. if p.drone else 594.)
+ var fog=.0034 if p.drone else (.0037 if optic else .0069)
+ if !is_equal_approx(env.fog_density,fog):env.fog_density=fog
  var cant=0.
  var fov=39. if aiming else 68.
  if optic:
   fov=rad_to_deg(2.*atan(tan(deg_to_rad(34.))/turret_zoom))
-  env.fog_density=.0037
  elif p.reload>0.:fov=68.
  if tunnel.visible:
   var chase=tunnel.follow(p,s.t,yaw,pitch,aiming,dt)
@@ -307,82 +315,91 @@ func sync(s,me,yaw,pitch,aiming,dt,preview=0):
  cam.position=eye
  cam.rotation=Vector3(pitch,yaw,cant)
  cam.fov=lerpf(cam.fov,fov,1.-exp(-12*dt))
+ # The crawl is a sealed set below the world. No wet surface is visible
+ # there or from a cellar below the street. Resume immediately on exit.
+ var far_clip=40. if tunnel.visible else 665.
+ if cam.far!=far_clip:cam.far=far_clip
+ var refresh=SubViewport.UPDATE_DISABLED if tunnel.visible or (eye.y< -1. and s.city.inside(eye)) else SubViewport.UPDATE_ALWAYS
+ if mirror.render_target_update_mode!=refresh:mirror.render_target_update_mode=refresh
  reflect.fov=cam.fov
  reflect.position=eye*Vector3(1,-1,1)
  reflect.rotation=Vector3(-pitch,yaw,-cant)
  rain.position=Vector3(eye.x,eye.y-12+fposmod(-s.t*15,8),eye.z)
- district_view.visible=!tube and eye.z<600.
+ district_view.visible=!tunnel.visible and eye.z<600.
  district_view.illuminate(s.city,eye)
  rain.visible=!tube and eye.y>0 and (eye.z>30 or eye.y>10 or !s.city.inside(eye))
- weapon.visible=p.alive and !tube and !third and !p.drone and p.copy<0 and !preview
+ var armed=p.alive and !tube and !third and !p.drone and p.copy<0 and !preview
+ weapon.visible=armed and p.seat!=1
  hands[0].visible=!p.pig
  hands[1].visible=p.pig
- mounted.visible=weapon.visible and p.seat==1
- if mounted.visible:weapon.visible=false
+ mounted.visible=armed and p.seat==1 and !optic
  var age=s.t-p.pulse
  var kick=exp(-maxf(age,0.)*24.)
- mounted.visible=mounted.visible and !optic
- mounted.position=Vector3(.035,-.219,-.51+.025*kick)
- mounted.scale=Vector3.ONE*.78
- mounted.rotation=Vector3(.038+.012*kick,.024,0.)
+ if mounted.visible:
+  mounted.position=Vector3(.035,-.219,-.51+.025*kick)
+  mounted.scale=Vector3.ONE*.78
+  mounted.rotation=Vector3(.038+.012*kick,.024,0.)
  shoulder=lerpf(shoulder,1. if weapon.visible and aiming and p.reload==0. else 0.,1.-exp(-17.*dt))
- var cycle=clampf(1.-(p.reload-s.t)/s.RELOAD_TIME,0.,1.) if p.reload>0. else 0.
- var tilt=smoothstep(0.,.21,cycle)*(1.-smoothstep(.73,1.,cycle))
- var bob=sin(13*s.t)*.007 if p.move and p.vy==0. else .0012*sin(s.t*2.4)
- weapon.scale=Vector3.ONE*.6
- var low=Vector3(.158,-.19+bob,-.364)
- weapon.position=low.lerp(Vector3(0,-.191*.6,-.369),shoulder)+Vector3(-.032*tilt,.04*tilt,-.07*tilt+.036*kick)
- weapon.rotation=Vector3(.047,.08,-.052)*(1.-shoulder)+Vector3(.042*kick,-.28*tilt,-.66*tilt)
- weapon.rotation.x+=.23*tilt
- animate_gun(weapon,cycle,kick)
- var reach=smoothstep(.025,.19,cycle)*(1.-smoothstep(.73,.94,cycle))
- var wrist=Vector3(.009,-.144,.239)*reach+weapon.get_node("k_mag").position
- for hand in hands:
-  hand.set_instance_shader_parameter("reload_offset",wrist)
-  hand.set_instance_shader_parameter("reload_roll",tilt)
- muzzle.visible=age>=0. and age<.04
- muzzle.rotation.z=p.shots*1.77
+ if weapon.visible:
+  var cycle=clampf(1.-(p.reload-s.t)/s.RELOAD_TIME,0.,1.) if p.reload>0. else 0.
+  var tilt=smoothstep(0.,.21,cycle)*(1.-smoothstep(.73,1.,cycle))
+  var bob=sin(13*s.t)*.007 if p.move and p.vy==0. else .0012*sin(s.t*2.4)
+  weapon.scale=Vector3.ONE*.6
+  var low=Vector3(.158,-.19+bob,-.364)
+  weapon.position=low.lerp(Vector3(0,-.191*.6,-.369),shoulder)+Vector3(-.032*tilt,.04*tilt,-.07*tilt+.036*kick)
+  weapon.rotation=Vector3(.047,.08,-.052)*(1.-shoulder)+Vector3(.042*kick,-.28*tilt,-.66*tilt)
+  weapon.rotation.x+=.23*tilt
+  animate_gun(weapon,cycle,kick)
+  var reach=smoothstep(.025,.19,cycle)*(1.-smoothstep(.73,.94,cycle))
+  var wrist=Vector3(.009,-.144,.239)*reach+weapon.get_node("k_mag").position
+  for hand in hands:
+   hand.set_instance_shader_parameter("reload_offset",wrist)
+   hand.set_instance_shader_parameter("reload_roll",tilt)
+  muzzle.visible=age>=0. and age<.04
+  muzzle.rotation.z=p.shots*1.77
  var interp=1-exp(-32*dt)
  for q in s.players:
   var i=q.id
   var a=actors[i]
   var root=a[0]
   var pos=q.pos
-  var local=(i==me and !preview and !p.drone) or (q.pig==p.pig and eye.distance_to(pos+Vector3.UP)<(2.25 if s.stage==0 else 1.48))
-  var layer=4 if local else 1
-  if root.get_meta("layer",0)!=layer:
-   layers(root,layer)
-   root.set_meta("layer",layer)
-  root.visible=q.alive and q.car<0 and q.copy<0 and !(s.stage==1 and !q.pig)
-  root.position=root.position.lerp(pos,interp) if root.position.distance_to(pos)<3 else pos
-  root.rotation.y=q.yaw
-  # Hips lower with articulated knees. Keep the face and equipment rigid.
-  var duck=move_toward(float(root.get_meta("duck",0.)),float(q.crouch),dt*6.7)
-  root.set_meta("duck",duck)
-  var gait=move_toward(float(root.get_meta("walk",0.)),float(q.move),dt*9.)
-  root.set_meta("walk",gait)
-  var rhythm=s.t*(7.6 if q.crouch else 11.7)+i
-  var half_bend=.105+duck*1.075
-  var rise=.08+.837*cos(half_bend)-.021*gait*absf(sin(rhythm))
-  a[2].position.y=rise+.005*sin(s.t*3+i)
-  a[2].rotation.x=-duck*.19-.05*gait
-  for j in 2:
-   var phase=rhythm+j*PI
-   var stride=sin(phase)*gait*(.49-.28*duck)
-   var lift=maxf(0.,-cos(phase))*gait*(.92-.62*duck)
-   a[1][j].position.y=rise
-   a[1][j].rotation.x=half_bend+stride+lift*.33
-   a[5][j].rotation.x=-2*half_bend-lift
-   a[6][j].rotation.x=half_bend-stride*.72+lift*.39
-  a[3].rotation.x=q.pitch*.46+.015*sin(s.t*2.9+i)
-  a[3].rotation.y=.047*sin(s.t*1.33+i*2.71)
-  a[3].rotation.z=.036*sin(s.t*1.74+i*.79)
-  var mag_cycle=clampf(1.-(q.reload-s.t)/s.RELOAD_TIME,0.,1.) if q.reload>0. else 0.
-  a[4].rotation.x=q.pitch*.34+.058*maxf(0.,1.-(s.t-q.pulse)*8)-.41*sin(PI*mag_cycle)
-  animate_gun(a[4].get_node("Kestrel"),mag_cycle,exp(-maxf(0.,s.t-q.pulse)*24.))
-  a[4].position.y=.43
-  a[2].rotation.z=.042*sin(s.t*12)*float(q.move)
-  a[2].rotation.y=.062*sin(s.t*12)*float(q.move)
+  # The drone and the copied object are independent of the body.
+  root.visible=q.alive and q.car<0 and q.copy<0 and !(s.stage==1 and !q.pig) and absf(pos.z-eye.z)<1800.
+  if root.visible:
+   var local=(i==me and !preview and !p.drone) or (q.pig==p.pig and eye.distance_to(pos+Vector3.UP)<(2.25 if s.stage==0 else 1.48))
+   var layer=4 if local else 1
+   if root.get_meta("layer",0)!=layer:
+    layers(root,layer)
+    root.set_meta("layer",layer)
+   root.position=root.position.lerp(pos,interp) if root.position.distance_to(pos)<3 else pos
+   root.rotation.y=q.yaw
+   # Hips lower with articulated knees. Keep the face and equipment rigid.
+   var duck=move_toward(float(root.get_meta("duck",0.)),float(q.crouch),dt*6.7)
+   root.set_meta("duck",duck)
+   var gait=move_toward(float(root.get_meta("walk",0.)),float(q.move),dt*9.)
+   root.set_meta("walk",gait)
+   var rhythm=s.t*(7.6 if q.crouch else 11.7)+i
+   var half_bend=.105+duck*1.075
+   var rise=.08+.837*cos(half_bend)-.021*gait*absf(sin(rhythm))
+   a[2].position.y=rise+.005*sin(s.t*3+i)
+   a[2].rotation.x=-duck*.19-.05*gait
+   for j in 2:
+    var phase=rhythm+j*PI
+    var stride=sin(phase)*gait*(.49-.28*duck)
+    var lift=maxf(0.,-cos(phase))*gait*(.92-.62*duck)
+    a[1][j].position.y=rise
+    a[1][j].rotation.x=half_bend+stride+lift*.33
+    a[5][j].rotation.x=-2*half_bend-lift
+    a[6][j].rotation.x=half_bend-stride*.72+lift*.39
+   a[3].rotation.x=q.pitch*.46+.015*sin(s.t*2.9+i)
+   a[3].rotation.y=.047*sin(s.t*1.33+i*2.71)
+   a[3].rotation.z=.036*sin(s.t*1.74+i*.79)
+   var mag_cycle=clampf(1.-(q.reload-s.t)/s.RELOAD_TIME,0.,1.) if q.reload>0. else 0.
+   a[4].rotation.x=q.pitch*.34+.058*maxf(0.,1.-(s.t-q.pulse)*8)-.41*sin(PI*mag_cycle)
+   animate_gun(a[4].get_node("Kestrel"),mag_cycle,exp(-maxf(0.,s.t-q.pulse)*24.))
+   a[4].position.y=.43
+   a[2].rotation.z=.042*sin(s.t*12)*float(q.move)
+   a[2].rotation.y=.062*sin(s.t*12)*float(q.move)
   var craft=flyers[i]
   craft.visible=q.drone and i!=me
   if craft.visible:
@@ -403,6 +420,12 @@ func sync(s,me,yaw,pitch,aiming,dt,preview=0):
  for i in 2:
   var b=s.cars[i]
   var g=cars[i]
+  if absf(b.pos.z-eye.z)>1800.:
+   if g[0].visible:
+    g[0].hide()
+    road_surface.set_shader_parameter("scout_a" if i==0 else "scout_b",Vector4(0.,-9999.,0.,0.))
+   continue
+  g[0].show()
   road_surface.set_shader_parameter("scout_a" if i==0 else "scout_b",Vector4(b.pos.x,b.pos.z,cos(b.yaw),sin(b.yaw)))
   g[0].position=b.pos
   g[0].rotation.y=b.yaw
@@ -664,6 +687,7 @@ func build_road(sim):
  var brown=pbr("leaves",5.5,"958356")
  for n in 24:
   var g=node(self)
+  var sparse={}
   static_geo=g
   var start=sim.BASE-n*395.
   sections.append([g,start-197.5])
@@ -672,7 +696,7 @@ func build_road(sim):
    for i in 202:
     var x=random.randf_range(-202,202)
     var z=sim.BASE+random.randf_range(54,135)
-    forest.plant(g,Vector3(x,0,z),random.randf_range(8.,24.),i%3==0,random.randi())
+    forest.collect(sparse,forest.ROAD_TILE,Vector3(x,0,z),random.randf_range(8.,24.),i%3==0,random.randi())
    for j in 11:part(g,Vector3(j*70-350,-6,sim.BASE+177),Vector3(158,random.randf_range(71,125),142),stone,"outcrop")
   for spec in roads.structures:
    if clampi(floori((sim.BASE-spec[0].z)/395.),0,23)==n:property_model(g,spec)
@@ -687,9 +711,9 @@ func build_road(sim):
   for j in 52:
    var z=start-random.randf_range(0,395)
    var x=(1 if j%2 else -1)*random.randf_range(283,305)
-   forest.plant(g,Vector3(x,0,z),random.randf_range(7.,20.),j%2==1,random.randi())
+   forest.collect(sparse,forest.ROAD_TILE,Vector3(x,0,z),random.randf_range(7.,20.),j%2==1,random.randi())
   for item in roads.trees[n]:
-   if !item[4]:forest.plant(g,item[0],item[1],item[2],item[3])
+   if !item[4]:forest.collect(sparse,forest.ROAD_TILE,item[0],item[1],item[2],item[3])
   for spec in roads.structures:
    if spec[2]!="barn" or int((sim.BASE-spec[0].z)/395.)!=n:continue
    var hub=spec[0]
@@ -750,6 +774,7 @@ func build_road(sim):
        beam(g,a,mid,.032,MATTE)
        beam(g,mid,dest,.032,MATTE)
   batch(g)
+  forest.draw_tiles(g,sparse,forest.ROAD_TILE,217.,0.)
   forest.stand(g,roads.trees[n])
   meadow(g,roads,start,blade_mesh)
  add_child(mine_display)
