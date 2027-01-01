@@ -1,0 +1,272 @@
+PIPE DOWN!    /    Orcs vs Pigs    /    Windows x64 playtest 0.15
+================================================================
+
+Run Pipe Down.exe on a Windows PC with a Vulkan-capable GPU. The assets
+are embedded. You do not need the editor, an account or an installer.
+This is an unsigned development build. Keep Credits.txt with any copy
+you share. On first launch, allow a few seconds for shaders to compile.
+
+FIRST MATCH
+Choose your opening side using the two portrait cards at the bottom
+right, then select Play with Bots. The Field Guide covers all stages.
+Settings controls audio, mouse sensitivity, graphics quality and fullscreen.
+Pause and results also have clickable controls. The other seven seats are filled
+automatically. If you want the mounted gun, press 2 near the left car as
+soon as the round opens. A bot can drive it. Hold the left mouse button
+to fire at approaching drones. The tracers travel through the world.
+The car gun has its own unlimited belt for this build. The handheld
+rifle limit does not apply to it.
+
+SOUND MIXER
+Open Settings from the title screen or press Esc and choose Settings during
+a match. Changes apply immediately and save on this PC. TEST previews each
+channel. Master controls everything. Mute All preserves your slider levels.
+Reset Mix restores the default audio levels, including Footsteps at 25%.
+Use Vehicles for the engine, doors and tyres, Drones for rotors and airflow,
+and Weather for rain and pipe drips. Pigs & flags controls both the pig
+calls and flag sounds. The Interface slider changes menu sounds.
+
+LAN WITH FRIENDS
+Use version 0.15 on every PC. The host selects Host LAN. On the same trusted
+network the other players select Join LAN and enter the host PC's local
+IPv4 address from the lobby. If more than one address is shown, choose
+the adapter on the same Wi-Fi or Ethernet network. This uses UDP 27481.
+New arrivals replace bots first, then take empty seats. Use TAKE to switch
+to any bot or empty seat before the match. The old seat returns to its
+previous setting. Only the host can use REMOVE or ADD BOT on a seat.
+CLEAR BOTS leaves only people. FILL BOTS restores all unoccupied seats.
+For a 1 vs 1 match, clear bots and sit in P1 and P4. Each run needs at
+least one attacker. Empty seats stay empty for both runs.
+
+The host starts after everyone joins. Joining during play is disabled.
+Bots take over players who disconnect during play. If the host exits,
+the match ends. There is no internet relay, account system or host
+migration. No need to change router settings.
+
+HOW TO WIN
+Two squads of up to three swap sides. Players 7 and 8 help the orcs on both
+runs if occupied. In the first run players 1 to 3 are Ash and attack.
+Players 4 to 6 are Moss and attack in the second. The time from the start
+to the fifth raised flag decides the winner. There is no countdown or time limit.
+After a run the host presses Enter to swap sides or start a rematch.
+
+ORCS
+Start at the Coldwater motor pool. The drain lies 9.48 km up the
+valley through twelve districts. Bends add some driving distance.
+The measured uninterrupted main-road drive takes about 6:45.
+There is no countdown. Check the speedometer for the current surface.
+
+Hold M while attacking to see the area around you. Up is toward
+Dripton. Light lines are paved roads, tan lines are dirt tracks,
+green areas are woodland, dark green shows four dense forests and
+red boxes mark hidden minefields. Nine side roads rejoin the highway
+and nine shorter tracks connect farms and roads.
+
+Off the roads there are 13,008 exposed mines with striped rims. The
+16 signed fields contain another 448 that have no surface marker.
+The placement is randomized with the same seed for both sides and
+all clients. Roads, the motor pool and drain entrance stay clear.
+Each mine affects walkers and cars and is spent once per round.
+
+Asphalt has the best grip and the highest top speed at 90 km/h.
+Dirt tops out at 81 km/h. In open fields expect about 54 km/h.
+Puddles resist the wheels and can pull a vehicle off line.
+Steering responds progressively. Release the throttle to coast
+or press Space to brake. S brakes before reversing.
+
+Press E to jump out of any seat, even at full speed or in reverse.
+You keep some momentum and take no landing damage. A driverless car
+brakes automatically. A bot can take over the wheel. Use 1, 2 or 3
+near a car or while riding to take a free seat or trade with a bot.
+You cannot take another human player's seat. Check the crew panel
+to see who is on board. Bot drivers brake for 3.5 seconds when a
+rider jumps out. Human drivers stay in control.
+
+Seat 2 operates the OP-17 turret. Hold the right mouse button for the
+optic and scroll to select 2x, 4x or 6x. Release to return to wide view.
+Pink brackets mark visible drones. The gold ring estimates where a
+moving drone will be when your tracer reaches it. A change of course
+can make the estimate wrong. Aim and firing stay under your control.
+The turret belt is unlimited and separate from the rifle magazine.
+
+Cross a depot on foot or in a car to save your personal checkpoint.
+Look for the gold DEPOT SAVED message. If you arrive on foot without
+a car nearby, one parked, unused car can come forward. A car with a
+crew or someone returning to it stays put. If both are busy your save
+still counts. Each car also saves the furthest
+checkpoint it reached with crew aboard. Checkpoints are 790 m apart.
+Orcs respawn 15 seconds after each death in all phases. One drone impact
+resets a car to its garage. Riders return at personal checkpoints. An empty
+car returns after nine seconds if no orc on foot is within 32 m.
+The route strip shows the cars and nearby progress. Gold marks
+your depot. Pink triangles show airborne drones. The first 12 m
+around your current depot are shielded against drone knockouts.
+Each run starts back at Coldwater.
+Reach the drain with any one orc to regroup underground.
+Each orc enters a separate 1.2 m bore and automatically goes prone.
+Hold W to pull forward. S crawls backward. The trailing view shows
+your arms and legs working. Hold the right mouse button to look
+through your orc’s eyes. You cannot stand, sprint, jump or fire in
+the pipe. The 24.45 m crawl takes about 28 seconds at full speed.
+Choose an exit with 1, 2 or 3 before the first orc gets through.
+When the first orc reaches the end, everyone moves to their selected village exit.
+
+DRIPTON
+The orcs win the run by raising all five flags. Defeating the pigs
+alone does not win. Surviving pigs do not prevent the fifth capture.
+Stand in a gold ring and hold E for 15 seconds. Moving, taking a hit
+or firing interrupts you. Every completed two-second step is saved.
+Take A and B in either order to unlock C and D. Secure both C and D
+to unlock E. Orcs can work on both active flags at once. Extra players
+on the same flag do not speed it up. Hold M to see active flags in
+gold, locked flags in grey and captured flags in green.
+
+Check the courtyards and the riverfront for delivery bikes, wheelbarrows,
+dumpsters, benches, soda machines, log shelters, fruit stands, planters,
+phone booths and hand pumps. Pigs can aim at any of them and press F to
+copy it. A fruit stand rolling past the clockmaker might be a pig.
+
+A   Millbank          B   Washhouse Row     C   Market Cross
+D   Bell Hill         E   East Works
+
+Hold M to see the flag sites, the four bridges,
+pipe exits and living teammates. The street sign at the top of the
+screen gives your district and street. Gold letters mark unfinished sites.
+Use the west stair inside each building to reach the basement. A
+SERVICE / B1 sign marks a passage to a second basement. Each district
+has one of these pairs. Head across any of the four bridges to reach
+the north bank. Orcs who cross get a forward return point there.
+There are no time limits or automatic reports of hidden enemies.
+
+The K-20 starts with 20 rounds. Each minute of the run adds 20 to your
+reserve, up to 60 spare. Hold right mouse for the red dot. Press R to
+top up the magazine. Reloading takes 2.15 seconds and keeps unused rounds.
+An empty rifle reloads automatically when you have a spare round and
+can use your rifle. Respawning keeps your ammunition. Ten total hits
+from any orcs eliminate a pig.
+Shooting a real prop spends a round. Watch for a hit flash.
+
+PIGS
+During the road stage, roll the mouse wheel or press [ and ] to pick
+one of twelve pads, each at the far end of a district. R returns to
+automatic selection, which follows the leading orc. A launch behind
+the rearmost occupied car is blocked. If both cars are empty the last
+orc or their respawn point sets the cutoff. A and B on the route
+strip show occupied vehicles. Each pig has a separate row showing
+their launch pad when grounded or live drone position in pink.
+
+Press Q to launch or recall the Midge. The mouse steers the camera.
+W and S thrust along the view, A and D bank sideways, Space lifts,
+Ctrl or C descends and Shift boosts. Release the movement keys to
+slow into a hover. The drone has momentum and an altitude cap of 78 m.
+The road speed caps are 39 m/s standard and 52 m/s boosted. Village
+flight is slower in the alleys. Watch speed, altitude, vertical speed
+and motor load. The wind and motor pitch rise with motion.
+
+Contact with a car or orc outside protection scores a knockout.
+Avoid the ground, wires, other drones and scenery. After losing a
+drone, wait 4 seconds on the road or 10 in town. During the crawl,
+aim at an object within 5.5 m and press F. Try a tree, lamp, cabinet,
+jar, bench, house or flagpole. If you miss, F can copy a nearby loose
+prop. Very large or tiny objects scale to playable sizes. Disguises
+keep your full speed and jump clearance. F again drops the disguise.
+Pigs walk, sprint and crouch at twice the speed of orcs in town.
+WASD moves, Shift sprints at full speed and Ctrl or C crouches.
+During the village phase every living pig oinks once every 30 seconds.
+Nearby players hear it from your body, even if disguised or flying. Your camera pulls back so
+you can see the prop. Hold the right mouse button to peek over it.
+Other players see the same moving prop, so stop to blend in.
+In town a drone launches audibly from your position. While piloting
+you remain stationary and keep the disguise. Rifle fire breaks the disguise until 30 seconds after
+the last shot. Three rifle hits take an orc out. You have one life.
+Pigs have unlimited spare magazines and reload in town while visible.
+
+CONTROLS
+WASD            Move, drive or pilot. W and S crawl inside the drain
+M (hold)        Road map as an orc, team map in town
+Mouse           Look and aim
+Left mouse      Fire a rifle or the mounted gun
+Right mouse     Aim, turret optic, first-person crawl or peek over a prop
+Wheel in turret Select 2x, 4x or 6x zoom
+Shift           Sprint on foot or boost in FPV
+Wheel or [ ]    Select road launch pad as a pig
+R               Reload rifle or resume automatic pig pad selection on road
+Space           Jump, brake or rise in drone view
+Ctrl or C       Crouch, creep as a prop or descend in drone view
+E               Board, exit or hold for 15 seconds to raise a flag
+1 / 2 / 3       Driver, gunner, look-only passenger near or in a car
+1 / 2 / 3       West, center or east exit inside the pipe
+Q / F           Launch or recall drone / copy or leave a disguise
+Tab             Cycle living teammates after a pig is eliminated
+Esc             Match menu. Solo pauses. LAN keeps running.
+Esc then G      Toggle High / Light graphics
+Esc then S      Toggle audio
+Esc then M      Return to title
+Enter           Host swaps sides or starts rematch at results
+F11             Toggle fullscreen
+
+DEBUG MODE
+During a match press F3 or choose Debug Tools in the Esc menu.
+F3 or Esc closes the panel. In solo play the panel pauses the match.
+LAN games keep running and only show local diagnostics. Copy Stats
+puts a text summary on the clipboard. Nothing is sent automatically.
+
+F4     Toggle live performance, position and context-specific details.
+       Graph bars show frame time in milliseconds. Lower is faster.
+       The line marks the 16.7 ms budget for 60 frames per second.
+
+SOLO TESTS
+The first test, modifier or save point preserves your original run
+in memory. F8 returns to it. Use the left and right arrow keys in
+the panel to choose a district for the three road tests. Driver puts
+you in the first vehicle. FPV Pilot launches a pig drone. Foot Approach
+starts ten metres before the next checkpoint or the final drain.
+Pipe Crawl goes straight to the drain. Choose a neighborhood and use
+Flag Run to start there as an orc or Moving Prop to try a disguise.
+
+F5     Save the current position and simulation as your retry point.
+F6     Reload the retry point. Starting a scene replaces the retry point.
+F7     Toggle quarter-speed simulation.
+F8     End the test and restore your original solo match.
+F9     Toggle bot input. Existing movement and physics can still settle.
+
+The panel also offers a shield for your player and occupied vehicle,
+and a refill option for rifle ammo and drone cooldown. Modifiers stay
+active across test scenes until you turn them off or restore the match.
+Test results do not replace normal scores. Retry points and the
+original run are memory-only and disappear when you close the game.
+
+BUILD NOTES
+The updated characters have distinct field uniforms, fingerless gloves
+and jointed legs. They retain the original faces. Both graphics modes
+use the same meshes. The support hand moves with the magazine during
+the first-person reload.
+
+The fictional valley includes an orc motor pool, fields, tree lines,
+barns, grain silos, roads and several wooded areas. The drivable
+valley floor is mostly level. Hills frame the outside of the map.
+The vehicle model samples four tyre contacts. It approximates grip,
+slides, braking and body motion. Collisions use simplified volumes for
+vehicles, people, buildings, signs, poles, railings, street furniture,
+tree trunks and inner crowns. Drones and shots also check cables.
+Grass, outer leaves, tiny rubble and background scenery are decorative.
+Drone controls use assisted flight. Bot drivers favour the main road.
+
+Dripton now spans 640 by 480 metres with eight districts, 24 streets,
+96 enterable buildings, 96 lower floors and five flag sites. The
+current layouts use modular rooms. Some furnishings repeat, shop doors
+are open and the decorative machinery is static. The scenery uses scanned materials, a
+panoramic sky, real-time shadow maps and a mirrored camera for puddles.
+The mirror has a separate resolution and excludes the first-person
+weapon overlay. It is not ray tracing. The title illustration is concept
+art. Models and animations are original in-engine geometry. This pass
+still uses simple character motion, arcade car handling, approximate
+collision volumes, synthesized effects and prototype bots. Match pacing
+and death counts vary. Bot gunners get better after repeated losses.
+For slower GPUs choose Light before starting. This lowers 3D resolution,
+shadow distance and reflection resolution and disables ambient occlusion.
+
+The Windows build was exercised on an RTX 4060 laptop GPU. Network
+verification used eight processes on one PC. Testing across separate PCs
+and real network conditions remains outstanding. See Credits.txt for
+asset sources and engine licenses.
